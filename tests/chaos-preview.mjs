@@ -185,7 +185,7 @@ for (const breed of [260, 300, 360, 412, 900]) {
   else {
     if (r.buiten) fouten.push(`${p._naam}: tegel valt buiten het scherm`);
     if (r.legOver) fouten.push(`${p._naam}: legenda afgekapt`);
-    if (r.achtergrond !== "rgb(29, 35, 33)") fouten.push(`${p._naam}: tegel heeft niet de tegelkleur (${r.achtergrond})`);
+    if (r.achtergrond !== "rgb(15, 29, 25)") fouten.push(`${p._naam}: tegel heeft niet de tegelkleur (${r.achtergrond})`);
   }
   await p.context().close();
 }
