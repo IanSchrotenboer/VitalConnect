@@ -1,6 +1,10 @@
 package nl.vitaal.app
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -139,23 +144,30 @@ private fun DialHeader(vm: MainViewModel) {
                 Column(mod, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     rings.forEachIndexed { i, pref ->
                         val m = vm.metrics[pref.metric]
-                        Column(Modifier.semantics(mergeDescendants = true) {}) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Dot(ringColors[i], 9.dp)
-                                Spacer(Modifier.width(8.dp))
-                                Text(m?.name ?: pref.metric, style = MaterialTheme.typography.labelMedium, color = p.muted,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                Spacer(Modifier.weight(1f).width(8.dp))
-                                // Hoeveel procent van het doel, in de kleur van de ring
-                                Text("${(fractions[i] * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold, color = p.ringInk(i), maxLines = 1, softWrap = false)
+                        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Dot(ringColors[i], 9.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(m?.name ?: pref.metric, style = MaterialTheme.typography.labelMedium, color = p.muted,
+                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(start = 17.dp)) {
+                                    Text(vm.today[pref.metric]?.let { fmt(pref.metric, it.value) } ?: "–",
+                                        style = MaterialTheme.typography.headlineSmall, color = p.ink, maxLines = 1, softWrap = false)
+                                    Text("  / ${fmt(pref.metric, pref.goal!!)}", style = MaterialTheme.typography.bodySmall, color = p.muted,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
-                            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(start = 17.dp)) {
-                                Text(vm.today[pref.metric]?.let { fmt(pref.metric, it.value) } ?: "–",
-                                    style = MaterialTheme.typography.headlineSmall, color = p.ink, maxLines = 1, softWrap = false)
-                                Text("  / ${fmt(pref.metric, pref.goal!!)}", style = MaterialTheme.typography.bodySmall, color = p.muted,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                            Spacer(Modifier.width(8.dp))
+                            // Hoeveel procent van het doel: eigen kolom, verticaal gecentreerd naast het doel, in de kleur van de ring
+                            Text("${(fractions[i] * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold, color = p.ringInk(i), maxLines = 1, softWrap = false,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.widthIn(min = 52.dp).clip(CircleShape)
+                                    // Pilletje alleen in donker; in licht haalt de donkere ringtint op grijs geen 4,5:1
+                                    .background(if (p.dark) p.ringTrack else Color.Transparent)
+                                    .padding(horizontal = 6.dp, vertical = 4.dp))
                         }
                     }
                 }
@@ -164,7 +176,7 @@ private fun DialHeader(vm: MainViewModel) {
                 // Uitleg onder de ringen als hij ernaast niet past: bij grote letters (vanaf 130%) of een smal venster
                 // (grote weergavegrootte, gesplitst scherm), zodat niets wordt afgekapt
                 BoxWithConstraints {
-                    val stacked = fontScale > 1.3f || ringSize + gap + 140.dp * fontScale > maxWidth
+                    val stacked = fontScale > 1.3f || ringSize + gap + 190.dp * fontScale > maxWidth
                     if (stacked) Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         ringsView(); legend(Modifier.fillMaxWidth())
                     } else Row(verticalAlignment = Alignment.CenterVertically) {
@@ -177,6 +189,7 @@ private fun DialHeader(vm: MainViewModel) {
             }
             Column(
                 Modifier.padding(end = 8.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card)
+                    .border(1.dp, p.tileBorder, RoundedCornerShape(24.dp))
                     .padding(horizontal = 18.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) { body() }
