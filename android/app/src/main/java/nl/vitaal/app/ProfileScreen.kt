@@ -1,5 +1,6 @@
 package nl.vitaal.app
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.FlowRow
@@ -191,7 +192,9 @@ fun PersonalCard(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.fillMaxWidth()) {
+        // Zelfde vorm als de invulvelden: 16 dp hoeken, tekst links
+        OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
             Text(
                 birth?.let { "Geboortedatum: ${fmtDate(it)} (${Period.between(it, LocalDate.now()).years} jaar)" }
                     ?: "Geboortedatum kiezen",

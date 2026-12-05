@@ -1,5 +1,8 @@
 package nl.vitaal.app
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -53,6 +56,8 @@ data class Palette(
     val srcHealthConnect: Color,
     val srcGoogle: Color,
     val srcGarmin: Color,
+    /** Rand om tegels: alleen in donker (diep salie op OLED-zwart); licht heeft geen rand. */
+    val tileBorder: Color = Color.Transparent,
 )
 
 private val Light = Palette(
@@ -69,9 +74,9 @@ private val Light = Palette(
 
 private val Dark = Palette(
     dark = true,
-    // OLED-zwart: zwarte achtergrond, neutraalgrijze tegels; de wijzerplaat blijft dennengroen en springt eruit
-    bg = Color(0xFF000000), card = Color(0xFF1D2321), ink = Color(0xFFE9F1EE), muted = Color(0xFF9DB0AA),
-    line = Color(0xFF333B38), outline = Color(0xFF63776F), primary = Color(0xFF7FD1C1), onPrimary = Color(0xFF0C1614),
+    // OLED-zwart met tegels in diep salie en een fijne rand (ontwerp G, december 2026)
+    bg = Color(0xFF000000), card = Color(0xFF0F1D19), ink = Color(0xFFE9F1EE), muted = Color(0xFF9DB5AD),
+    line = Color(0xFF1D3029), tileBorder = Color(0xFF1D3029), outline = Color(0xFF63776F), primary = Color(0xFF7FD1C1), onPrimary = Color(0xFF0C1614),
     dial = Color(0xFF123430), dialInk = Color(0xFFF3F7F5), dialMuted = Color(0xFFA9BDB7),
     activity = Color(0xFFF5935A), heart = Color(0xFFEC7290), sleep = Color(0xFF8C97F2),
     body = Color(0xFFDDB15A), recovery = Color(0xFF4CC3B3),
@@ -104,7 +109,7 @@ private val RING_INK_LIGHT = listOf(Color(0xFFB8500F), Color(0xFF0C7C6A), Color(
 fun Palette.ringInk(i: Int): Color = if (dark) RING_COLORS[i] else RING_INK_LIGHT[i]
 
 /** Neutraal spoor onder de dagringen, op de tegelkleur. Gelijk aan --track in de preview. */
-val Palette.ringTrack: Color get() = if (dark) Color(0xFF2A312F) else Color(0xFFE3E9E6)
+val Palette.ringTrack: Color get() = if (dark) Color(0xFF1C2D27) else Color(0xFFE3E9E6)
 
 enum class Category(val label: String) {
     Activity("Activiteit"), Heart("Hart"), Sleep("Slaap"), Recovery("Herstel"), Body("Lichaam")
@@ -188,7 +193,7 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 fun VitaalTheme(mode: ThemeMode = ThemeMode.System, content: @Composable () -> Unit) {
     val p = if (mode.isDark()) Dark else Light
     CompositionLocalProvider(LocalPalette provides p) {
-        MaterialTheme(colorScheme = schemeOf(p), typography = Type) {
+        MaterialTheme(colorScheme = schemeOf(p), typography = Type, shapes = Rounded) {
             // Standaardletter voor tekst zonder eigen stijl: Figtree, nooit de systeemletter
             ProvideTextStyle(Type.bodyMedium, content)
         }
@@ -199,19 +204,28 @@ fun VitaalTheme(mode: ThemeMode = ThemeMode.System, content: @Composable () -> U
  * Alle Material-kleurrollen uit het palet, zodat geen enkel onderdeel (schakelaar, datumkiezer, snackbar,
  * dialoog, invulveld) terugvalt op de paarse standaardkleuren van Material.
  */
+/**
+ * Overal ronde hoeken: invulvelden en menu's (extraSmall) 16 dp, zoals de knoppen en tegels; geen rechte hoeken van 4 dp.
+ */
+private val Rounded = Shapes(
+    extraSmall = RoundedCornerShape(16.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+)
+
 private fun schemeOf(p: Palette) = if (p.dark) darkColorScheme(
     primary = p.primary, onPrimary = p.onPrimary,
     primaryContainer = Color(0xFF1F3A35), onPrimaryContainer = p.ink, inversePrimary = Color(0xFF1C4D46),
-    secondary = p.activity, onSecondary = p.bg, secondaryContainer = Color(0xFF2A3230), onSecondaryContainer = p.ink,
+    secondary = p.activity, onSecondary = p.bg, secondaryContainer = Color(0xFF1C2D27), onSecondaryContainer = p.ink,
     tertiary = p.recovery, onTertiary = p.bg, tertiaryContainer = Color(0xFF173A35), onTertiaryContainer = p.ink,
     background = p.bg, onBackground = p.ink, surface = p.bg, onSurface = p.ink,
     surfaceVariant = p.card, onSurfaceVariant = p.muted, surfaceTint = p.primary,
     inverseSurface = p.ink, inverseOnSurface = p.card,
     error = p.bad, onError = p.bg, errorContainer = Color(0xFF4A2117), onErrorContainer = Color(0xFFFFDAD0),
     outline = p.outline, outlineVariant = p.line, scrim = Color.Black,
-    surfaceDim = p.bg, surfaceBright = Color(0xFF2A3230),
-    surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF121615), surfaceContainer = p.card,
-    surfaceContainerHigh = p.card, surfaceContainerHighest = Color(0xFF2A3230),
+    surfaceDim = p.bg, surfaceBright = Color(0xFF1C2D27),
+    surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF0A1512), surfaceContainer = p.card,
+    surfaceContainerHigh = p.card, surfaceContainerHighest = Color(0xFF1C2D27),
 ) else lightColorScheme(
     primary = p.primary, onPrimary = p.onPrimary,
     primaryContainer = Color(0xFFDCEBE6), onPrimaryContainer = p.ink, inversePrimary = Color(0xFF7FD1C1),

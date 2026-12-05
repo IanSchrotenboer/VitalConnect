@@ -108,8 +108,16 @@ const naarKoppelingen = async (p) => { await p.click("[data-tab=today]"); await 
   await p.click('[data-theme-set="dark"]');
   const donker = await p.evaluate(() => document.documentElement.dataset.theme);
   await terug(p);
-  const tegelDonker = await p.evaluate(() => getComputedStyle(document.querySelector("#v-today .dtile")).backgroundColor);
-  verwacht(donker === "dark" && tegelDonker === "rgb(29, 35, 33)", `Thema donker: ${donker}, tegel ${tegelDonker}`);
+  const tegelDonker = await p.evaluate(() => { const c = getComputedStyle(document.querySelector("#v-today .dtile")); return c.backgroundColor + " / " + c.borderTopColor; });
+  // Ontwerp G: diep salie met een fijne rand op OLED-zwart
+  verwacht(donker === "dark" && tegelDonker === "rgb(15, 29, 25) / rgb(29, 48, 41)", `Thema donker: ${donker}, tegel ${tegelDonker}`);
+  // Procenten in de hoofdtegel: eigen kolom, verticaal gecentreerd naast elk doel, tekst in het midden
+  const pc = await p.evaluate(() => [...document.querySelectorAll("#v-today .leg li")].map((li) => {
+    const a = li.getBoundingClientRect(), e = li.querySelector(".pc"), b = e.getBoundingClientRect();
+    return { mid: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2), x: Math.round(b.right), align: getComputedStyle(e).textAlign };
+  }));
+  verwacht(pc.length > 0 && pc.every((r) => r.mid <= 2 && r.align === "center" && r.x === pc[0].x),
+    `Procenten niet gecentreerd naast de doelen: ${JSON.stringify(pc)}`);
 
   // Opslag blijft na herladen
   await p.reload(); await p.evaluate(() => document.getElementById("splash")?.remove()); await p.waitForTimeout(300);

@@ -6,6 +6,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.getValue
@@ -44,9 +48,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChipDefaults
@@ -150,11 +151,13 @@ fun VCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // Geen rand: in licht (salie) en donker (OLED-zwart) steken de tegels af door hun kleur
+    // Licht (salie): geen rand, de witte tegel steekt af. Donker: diep salie met een fijne rand op OLED-zwart
     val shape = RoundedCornerShape(20.dp)
+    val p = LocalPalette.current
     Surface(
         color = color,
         shape = shape,
+        border = if (p.dark && color == p.card) BorderStroke(1.dp, p.tileBorder) else null,
         modifier = modifier.clip(shape).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
@@ -220,20 +223,23 @@ fun ActionChip(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     val p = LocalPalette.current
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = p.primary, activeContentColor = p.onPrimary,
-                    inactiveContainerColor = Color.Transparent, inactiveContentColor = p.ink,
-                    activeBorderColor = p.primary, inactiveBorderColor = p.outline,
-                ),
-                icon = {},
-                label = { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            )
+    // Ronde balk met een rond pilletje voor de keuze (geen rechte tussenschotten); zelfde vorm in licht en donker
+    Row(
+        modifier.fillMaxWidth().clip(CircleShape).border(1.dp, p.outline, CircleShape).padding(4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape)
+                    .background(if (on) p.primary else Color.Transparent)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(value) })
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) p.onPrimary else p.ink,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

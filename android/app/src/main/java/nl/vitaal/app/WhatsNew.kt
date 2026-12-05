@@ -2,6 +2,7 @@ package nl.vitaal.app
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ fun WhatsNewDialog(items: List<NewItem>, version: String, onClose: () -> Unit) {
     val p = LocalPalette.current
     Dialog(onDismissRequest = onClose) {
         Column(
-            Modifier.widthIn(max = 480.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).padding(24.dp),
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).border(1.dp, p.tileBorder, RoundedCornerShape(28.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
