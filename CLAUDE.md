@@ -30,7 +30,8 @@
 5. **Veiligheidscheck:** `tests/veiligheid.sql` (RLS op elke tabel, geen rechten voor anon, isolatie tussen gebruikers)
    plus `get_advisors` (security en performance) in Supabase, en `python3 tests/opschonen.py --veiligheid`
    (back-up uit, geen cleartext, geen geheimen in de code).
-6. **Opruimen na de databasetests:** `vacuum full analyze public.daily_metrics;` via `execute_sql`, ook vóór de belastingtest
+6. **Opruimen na de databasetests:** `vacuum full analyze public.daily_metrics;` en `public.workouts` via `execute_sql`, ook tussen chaos- en stresstest en vóór de belastingtest
+   (5 december 2026: stresstest direct na de chaostest metric_stats 567 ms en export 10,5 s, na opruimen 136 ms en 0,8 s)
    (25 november 2026: statistieken direct na stress- en chaostest 391 ms, na opruimen 113 ms).
    De tests schrijven honderdduizenden rijen en draaien ze terug; de tabel ruimt Postgres zelf op, de index niet
    (25 november 2026: 2.493 rijen in 58 MB tabel en 246 MB index, na opbouwen 312 kB en 352 kB).
@@ -53,7 +54,7 @@
 - Overal ronde hoeken: invulvelden 16 dp (`Shapes` in Theme.kt, `.fld input` in de preview), keuzes met `Segmented` als ronde balk met een rond pilletje voor de keuze (geen rechte tussenschotten), knoppen als pil, tegels 20–24 dp.
 - Lange schermen kort houden: Gezondheid één kaart per metric met laatste meting en drie cijfers (30 dagen, gemiddeld, record); Training per week, oudere weken ingeklapt, met een lijnicoon per sport (`sportIcon`); Koppelingen eerst de bronnen, daarna de instellingen.
 - De dagringen kleuren per positie, fel en gelijk in licht en donker: abrikoos #FF8438, zeegroen #26E8C8, indigo #7B83FF (`RING_COLORS` in Theme.kt, `--ring1..3` in de preview). De sporen onder de ringen zijn neutraal, nooit een doorzichtige ringkleur.
-- Blok bovenaan Vandaag, in licht en donker gelijk (ontwerp C, canvas "Vital Connect – dagringen in donkere modus"): begroeting los op de achtergrond, de dagringen in een tegel (kaartkleur: wit of #1D2321) met percentages per doel en daaronder een lijn met wat er nog te halen is. Sporen: licht #E3E9E6, donker #1C2D27. De procenten per doel staan in een eigen kolom rechts, verticaal gecentreerd naast het doel en in het midden uitgelijnd; in donker in een pilletje (spoorkleur), in licht zonder (de donkere ringtint haalt op grijs geen 4,5:1). Tekst en pijlen in ringkleur gebruiken in licht de donkere tinten #B8500F, #0C7C6A, #4F57E0 (`ringInk` in Theme.kt, `--ringink1..3` in de preview), in donker de ringkleur zelf.
+- Blok bovenaan Vandaag, in licht en donker gelijk (ontwerp C, canvas "Vital Connect – dagringen in donkere modus"): begroeting los op de achtergrond, de dagringen in een tegel (kaartkleur: wit of #0F1D19 met rand) met percentages per doel en daaronder een lijn met wat er nog te halen is. Sporen: licht #E3E9E6, donker #1C2D27. De procenten per doel staan in een eigen kolom rechts, verticaal gecentreerd naast het doel en in het midden uitgelijnd; in donker in een pilletje (spoorkleur), in licht zonder (de donkere ringtint haalt op grijs geen 4,5:1). Tekst en pijlen in ringkleur gebruiken in licht de donkere tinten #B8500F, #0C7C6A, #4F57E0 (`ringInk` in Theme.kt, `--ringink1..3` in de preview), in donker de ringkleur zelf.
 
 ## Backend
 - Koppelingen: zie `docs/koppelingen.md`. Eén bestand per bron in `supabase/functions/_shared/providers/`; generieke functies
